@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WFD: What's for dinner?</title>
+<meta property="og:title" content="WFD: What's for dinner?">
+<meta property="og:description" content="Tap to open WFD, the family dinner app.">
+<style>
+  :root { color-scheme: light dark; --accent: #e8590c; }
+  body { font: 17px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: #fff8f0; color: #2b2118; }
+  @media (prefers-color-scheme: dark) { body { background: #1d1712; color: #f6ece2; } .card { background: #2a221b !important; } }
+  .card { max-width: 380px; margin: 24px; padding: 28px 24px; background: #fff; border-radius: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.08); text-align: center; }
+  h1 { font-size: 24px; margin: 6px 0 8px; }
+  .code { font-size: 32px; font-weight: 800; letter-spacing: 5px; margin: 14px 0 4px; }
+  .btn { display: block; margin: 16px 0 0; padding: 14px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+  .muted { opacity: .7; font-size: 15px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div style="font-size:44px">🍽️</div>
+  <h1 id="title">What's for dinner?</h1>
+  <p id="what" class="muted">This link opens WFD, the family dinner app.</p>
+  <div id="code" class="code" hidden></div>
+  <p id="how" class="muted" hidden></p>
+  <a id="open" class="btn" href="wfd://">Open WFD</a>
+  <p class="muted" style="margin-top:18px">Don't have WFD yet? Ask your family's Chef for the invite to the test app.</p>
+</main>
+<script>
+  // Links look like /friends?code=ABCD2345 (follow a family's menu) or /?invite=ABCD2345 (join a family).
+  // With WFD installed, the phone opens the app before this page loads; this page is the fallback.
+  var q = new URLSearchParams(location.search);
+  var menu = q.get('code'), invite = q.get('invite');
+  var clean = function (c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); };
+  var app = 'wfd://';
+  if (location.pathname.indexOf('/friends') === 0 && clean(menu)) {
+    document.getElementById('title').textContent = 'Follow a family’s dinner menu';
+    document.getElementById('what').textContent = 'Someone shared their family’s dinner menu with you.';
+    document.getElementById('how').textContent = 'In WFD: Family → Friends’ menus → Follow a family, then enter the code. It works once, for 2 days.';
+    show(clean(menu));
+    app = 'wfd://friends?code=' + encodeURIComponent(clean(menu));
+  } else if (clean(invite)) {
+    document.getElementById('title').textContent = 'You’re invited to a family';
+    document.getElementById('what').textContent = 'Someone invited you to their family on WFD.';
+    document.getElementById('how').textContent = 'Open WFD, sign in, and enter the code when it asks.';
+    show(clean(invite));
+    app = 'wfd://?invite=' + encodeURIComponent(clean(invite));
+  }
+  document.getElementById('open').href = app;
+  function show(c) {
+    var el = document.getElementById('code');
+    el.textContent = c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c;
+    el.hidden = false;
+    document.getElementById('how').hidden = false;
+  }
+</script>
+</body>
+</html>

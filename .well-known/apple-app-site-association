@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["QVZ6DYDHX9.com.busybeavernc.wfd"],
+        "components": [{ "/": "/friends*" }, { "/": "/join*" }, { "?": { "invite": "?*" } }]
+      }
+    ]
+  }
+}
